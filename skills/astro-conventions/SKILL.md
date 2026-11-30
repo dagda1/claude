@@ -30,7 +30,7 @@ The React skills, cut down to what a static Astro site needs.
 
 ## Structure
 
-- Each component in its own PascalCase folder, with its test beside it:
+- Each component in its own PascalCase folder. A test, when there is one, sits beside it:
   `components/PpdaChart/{PpdaChart.tsx, PpdaChart.test.tsx}`.
 - No barrel `index.ts`. Import from the source file.
 - No `../` imports. Use the path alias (`~/`).
@@ -60,6 +60,6 @@ The React skills, cut down to what a static Astro site needs.
 - Arrow components, `React.FC`, inline prop types, missing return types.
 - A function returning JSX that is not a component.
 - A boolean prop that selects a variant.
-- `index.ts` re-exports, `../` imports, a component without a colocated test.
+- `index.ts` re-exports, `../` imports, a test that is not beside its component.
 - Data read outside a content collection: a JSON `import`, `fs`, or a `fetch`.
 - A component that reads a collection instead of taking props.

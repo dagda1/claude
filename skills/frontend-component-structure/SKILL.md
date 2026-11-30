@@ -29,7 +29,7 @@ components/
 ## Companion files
 
 1. `Component.tsx` — implementation
-2. `Component.test.tsx` — unit tests (React Testing Library)
+2. `Component.test.tsx` — unit tests (React Testing Library), only when the component has a test at an agreed seam (see `tdd` skill)
 3. `Component.stories.tsx` — Storybook stories for all variants, only if Storybook is in use
 4. `styles.ts` — where every style of the component lives (see `styling` skill). A component with no markup of its own has no `styles.ts`; the rule is that styles go nowhere else, not that the file must exist.
 
@@ -92,7 +92,7 @@ import { styles } from "./styles";
 1. Create the folder at the correct atomic level
 2. Implement with explicit prop types
 3. Create `styles.ts` with theme-aware colors
-4. Write unit tests
+4. Write tests at the agreed seams (see `tdd` skill)
 5. Create Storybook stories for all variants, where Storybook is in use
 6. Verify in Storybook before integration
 
@@ -105,7 +105,6 @@ import { styles } from "./styles";
 ## What to flag in review
 
 - New `index.ts` files that only re-export
-- Components without a colocated `.test.tsx`
 - Components over 200 lines (suggest where to split)
 - `../` relative imports
 - Multiple components exported from a single `.tsx` file (each should have its own folder)

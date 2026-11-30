@@ -7,6 +7,8 @@ description: Test files live next to source — `foo.ts` → `foo.test.ts`, `Bar
 
 Tests live next to the code they test, not in a separate top-level `test/` or `__tests__/` directory.
 
+This skill says where a test goes. It does not say a file needs one; the `tdd` skill decides that (test only at agreed seams).
+
 ```
 src/
 ├── matchData.ts
@@ -33,5 +35,4 @@ src/
 ## What to flag in review
 
 - New test files placed in a `test/` or `__tests__/` directory.
-- Source file added without a sibling `.test.*` file (when one is expected).
 - Test files that import via `../../../src/...` instead of `./...` — usually means they're not colocated.
