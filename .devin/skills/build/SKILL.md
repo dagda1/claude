@@ -14,7 +14,7 @@ Do not ask the user anything. Every decision you make goes into a file they read
 ## Start
 
 1. `.devin/skills/build/spec-check.sh --start plans/<task>/spec.md`. It refuses a spec that is not approved — then stop and say so. From now on a Stop hook keeps you working while any item is open. The commits you make are checkpoints only; `--finish` turns them back into uncommitted changes. If the user stops the build, run `--uncommit` yourself; never ask the user to run `spec-check.sh`.
-2. Read `plans/<task>/spec.md`, `plans/<task>/llm.md`, `AGENTS.md`, `file-placement`, `tdd/SKILL.md`, `testing`, `frontend-testing` and `no-tautological-tests`. Every test you write follows these test skills; the review rounds check it against them. Read no other skill now: each item loads the skills its code needs (Items, step 5).
+2. Read `plans/<task>/spec.md`, `plans/<task>/llm.md`, `file-placement`, `tdd/SKILL.md` and `testing`. Every test you write follows the test skill; the review rounds check it against it. Read no other skill now: each item loads the skills its code needs (Items, step 5).
 
 ## Items
 
