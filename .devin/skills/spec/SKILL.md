@@ -23,7 +23,9 @@ Everything for the task lives in `plans/<task>/`. This skill writes two files an
    - the seams each item is tested at (the `tdd` skill: test only at agreed seams),
    - the one command that proves each item done, or, for a visual item, the story the user approves it in.
 
-   Ask about a seam only when the test skills leave it open.
+   Put the seam of each item to the user as a decision. Never propose a component whose only output is a callback: propose the nearest parent that shows the result of the user's action.
+
+   An item is a user action and the result the user sees. Something that only displays data it is given, with no logic of its own, is never an item: put it in the detail of the item whose action reveals it.
 
    Write both files as you go, in the formats below. When the user settles a decision, put it in them before you ask the next question. When you verify a fact, add it to `## Facts` in `llm.md` straight away. Keep the questions still to be asked under `## Open` in `llm.md`. A decision is settled only as the `grilling` skill defines it. Keep the decision under discussion under `## Current` in `llm.md`, with what the user has said about it so far. A resumed session asks that decision again before anything under `## Open`. The two files are the record of the interview. A new session must be able to resume from them alone.
 
@@ -45,7 +47,7 @@ Everything for the task lives in `plans/<task>/`. This skill writes two files an
 
 5. **Write the acceptance tests.** One test per item with a check, at the agreed seam. A visual item has no test. This is the outer loop that defines done; the red → green loop for each item happens in `/build`. Before you write a test, read the test skills:
    - `tdd/SKILL.md`,
-   - `testing`, `frontend-testing` and `no-tautological-tests` in `.devin/skills/`.
+   - the `testing` skill in `.devin/skills/`.
 
    Expected values come from the spec, never from the code.
 
