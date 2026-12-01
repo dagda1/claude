@@ -20,6 +20,27 @@ link() {
   fi
 }
 
+# Add a dev dependency to the project's root package.json with the project's package manager.
+add_dev_dependency() {
+  local package="$1"
+  if [ -f "$PROJECT/pnpm-workspace.yaml" ]; then
+    (cd "$PROJECT" && pnpm add -D -w "$package")
+  elif [ -f "$PROJECT/pnpm-lock.yaml" ]; then
+    (cd "$PROJECT" && pnpm add -D "$package")
+  else
+    (cd "$PROJECT" && npm install -D "$package")
+  fi
+}
+
+# Add a script to the project's root package.json. An existing script of that name is left alone.
+add_script() {
+  local name="$1" command="$2"
+  if [ "$(cd "$PROJECT" && npm pkg get "scripts.$name")" = "{}" ]; then
+    (cd "$PROJECT" && npm pkg set "scripts.$name=$command")
+    echo "Added the $name script to $PROJECT/package.json."
+  fi
+}
+
 # Skills run as slash commands: /spec, /build, /retro, /branch-review, /pr-message.
 link "$REPO/skills" "$PROJECT/.claude/skills"
 link "$REPO/agents" "$PROJECT/.claude/agents"
@@ -52,18 +73,24 @@ if [ ! -e "$PROJECT/.jscpd.json" ]; then
   echo "Created $PROJECT/.jscpd.json from template — add this project's generated folders to its ignore list."
 fi
 if [ -f "$PROJECT/package.json" ] && ! grep -q '"jscpd"' "$PROJECT/package.json"; then
-  if [ -f "$PROJECT/pnpm-lock.yaml" ] || [ -f "$PROJECT/pnpm-workspace.yaml" ]; then
-    if [ -f "$PROJECT/pnpm-workspace.yaml" ]; then
-      (cd "$PROJECT" && pnpm add -D -w jscpd)
-    else
-      (cd "$PROJECT" && pnpm add -D jscpd)
-    fi
-  else
-    (cd "$PROJECT" && npm install -D jscpd)
-  fi
+  add_dev_dependency jscpd
 fi
 if ! grep -qxF '/jscpd-report/' "$PROJECT/.gitignore" 2>/dev/null; then
   printf '\n# jscpd output\n/jscpd-report/\n' >>"$PROJECT/.gitignore"
+fi
+
+# knip finds unused files, exports and dependencies: the config, knip as a dev dependency,
+# and the root package.json scripts.
+if [ ! -e "$PROJECT/knip.json" ]; then
+  cp "$REPO/templates/knip.json" "$PROJECT/knip.json"
+  echo "Created $PROJECT/knip.json from template — edit its entry, ignore and ignoreDependencies lists for this project."
+fi
+if [ -f "$PROJECT/package.json" ]; then
+  if [ "$(cd "$PROJECT" && npm pkg get devDependencies.knip)" = "{}" ]; then
+    add_dev_dependency knip
+  fi
+  add_script knip "knip"
+  add_script knip:fix "knip --fix --fix-type files,exports,types --allow-remove-files -F --no-exit-code"
 fi
 
 # Task files in plans/ are not committed, except retro.md.

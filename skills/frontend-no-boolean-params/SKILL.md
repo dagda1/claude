@@ -1,6 +1,6 @@
 ---
 name: frontend-no-boolean-params
-description: Avoid cryptic boolean parameters — prefer string-literal union types for options that select a mode, variant or theme. Use when reviewing or writing function signatures and component props.
+description: Avoid cryptic boolean parameters — prefer string-literal union types for options that affect behaviour or styling in Harbour frontend
 triggers:
   - model
   - user
@@ -47,5 +47,5 @@ createWidgets('v2');
 ## Naming
 
 - Union members are short, lowercase string literals (`'v1' | 'v2'`, `'sm' | 'md' | 'lg'`).
-- Export the union type next to its consumer so callers can reference it.
+- Define the union type next to its consumer. Export it only when another module needs to reference the type directly.
 - Default the parameter to the most common member rather than relying on `false`.
