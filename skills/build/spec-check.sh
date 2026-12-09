@@ -16,7 +16,8 @@
 #   - [!] 1. <behaviour>  blocked    - visual: <story>      instead of check: — the user approves it in Storybook
 #     - blocked: <why>    needed under a [!] item
 #
-# The active build and its starting commit are recorded in .git/, so they are never committed.
+# The active build, its starting commit and the skills skills-edit.sh has named are recorded
+# in .git/, so they are never committed.
 # Ending a build resets the branch to the starting commit with --soft: every change the
 # build made stays in the working tree, staged, for the user to review.
 set -uo pipefail
@@ -27,6 +28,7 @@ ROOT="$(git rev-parse --show-toplevel)"
 MARKER="$(git rev-parse --absolute-git-dir)/harness-build"
 BLOCKS="$MARKER.blocks"
 START="$MARKER.start"
+SKILLS="$MARKER.skills"
 MAX_BLOCKS=5
 LOG="$(mktemp)"
 trap 'rm -f "$LOG"' EXIT
@@ -131,7 +133,7 @@ end_build() {
   git reset --soft "$(cat "$START")" || { echo "reset to $(cat "$START") failed — build left active" >&2; exit 1; }
   git reset -q -- "$(dirname "$(cat "$MARKER")")"
   echo "- $(date '+%F %H:%M') build ended ($1): changes uncommitted from $(cat "$START")" >>"$(dirname "$(cat "$MARKER")")/log.md"
-  rm -f "$MARKER" "$BLOCKS" "$START"
+  rm -f "$MARKER" "$BLOCKS" "$START" "$SKILLS"
 }
 
 case "${1:-}" in
@@ -148,7 +150,7 @@ case "${1:-}" in
     fi
     [[ -f "$MARKER" && -f "$START" ]] || git rev-parse HEAD >"$START"
     echo "$spec" >"$MARKER"
-    rm -f "$BLOCKS"
+    rm -f "$BLOCKS" "$SKILLS"
     echo "build active: $spec, starting from $(cat "$START")"
     ;;
   --hook)
