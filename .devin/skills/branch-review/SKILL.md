@@ -33,12 +33,8 @@ Review a branch by analyzing its changed files against project standards and pro
    It checks out the target and prints `ORIGINAL`, `TARGET`, `BASE`, `MERGE_BASE`, `FROM`
    and `REPORT_FILE`. Then it prints the reviewer's input: one batch (more only for a diff
    too large for one reviewer), with its file count, the skills that apply and the chunk
-   files holding those skills and the numbered diff. Then it prints the oxlint errors in the
-   changed files, and last the jscpd clones that touch them. Do not repeat any of this work
-   yourself, and do not read the chunk files.
-
-   Each oxlint error is a Required finding as printed: cite its file, line and rule. Do not
-   look for lint-level issues yourself, and do not pass lint output to the reviewers.
+   files holding those skills, the numbered diff and the jscpd clones that touch the changed
+   files. Do not repeat any of this work yourself, and do not read the chunk files.
 
    `FROM` is the merge base, or the `since` commit when one is given. Every diff below is
    taken from `FROM`.
@@ -48,65 +44,61 @@ Review a branch by analyzing its changed files against project standards and pro
    matches it. They are already in the chunk files.
 
 3. **Analyze each batch** in the `reviewer` subagent, one per batch, all launched in the
-   same message. Give each one its chunk file paths, `FROM` and `TARGET`, and nothing else.
-   Merge their findings. Where subagents aren't available (Cascade), read the chunks and
+   same message. Give each one its chunk file paths, `FROM` and `TARGET`, and the rules of
+   step 4 (duplication) and step 5 (every finding, kept clones included, cites an added
+   line, with its severity and skill). A kept clone is a numbered finding, never a closing
+   note. Merge their findings, and check that every kept clone appears in the report as a
+   finding before writing it. Where subagents aren't available (Cascade), read the chunks and
    review each batch yourself.
 
-4. **Cross-reference the codebase**
-   - Search for similar existing patterns and duplication opportunities
-   - Verify consistency with existing code
-   - Identify reusable components/functions
+4. **Duplication**
 
-   The `## jscpd` part of the script output lists the clones that touch the changed files,
-   each with both halves as `file:start-end` and the `fragment`. jscpd reads `.jscpd.json`
-   at the repo root.
+   The reviewer's input ends with a `## jscpd clones` part: the clones that touch the changed
+   files, each with both halves as `file:start-end` and the `fragment`. jscpd reads
+   `.jscpd.json` at the repo root. The reviewer judges them in the pass it already makes:
 
-   jscpd only finds candidates. Read both halves of each clone the script printed and decide:
-
-   - Drop it if the halves differ in values, not just names.
+   - Drop a clone if the halves differ in values, not just names.
    - Drop repeated style blocks unless one is a copy of a shared style module.
    - Keep code clones: functions, hooks, logic, column definitions, components.
 
    Each kept clone is a finding like any other, with what is repeated, both halves as
-   `file:start-end`, and the repeated code (the `fragment`) in a fenced block. Dropped
-   clones are not written down; the verdict line gives both counts and nothing else:
-
-   ```
-   jscpd: 17 clones reported, 1 kept.
-   ```
+   `file:start-end`, and the repeated code (the `fragment`) in a fenced block. Tell the
+   reviewer to give the counts as `jscpd: <reported> clones reported, <kept> kept.` Dropped
+   clones are not written down; the verdict line gives both counts and nothing else. A
+   kept clone is cited at the first added line of its half in the diff; a clone with no
+   half on added lines is dropped.
 
    - Never quote the overall percentage; it counts the whole repo, not this branch.
-   - Anything under `minLines`/`minTokens`, or duplicated in behaviour rather than text, is
-     only findable by the read above. Report each clone once, under whichever found it.
+   - Report each clone once.
 
    **jscpd finding zero clones does not mean there is no duplication.** A solved problem
-   solved again, in a new file with new names, shares no tokens. Run the diff grep in
-   `rjsf-first` and state its result in the verdict line beside the jscpd count:
+   solved again, in a new file with new names, shares no tokens. The reviewer's input also
+   holds a `## rjsf-first schema reads` part: the diff grep and the list of allowed hits.
+   The reviewer judges the hits and reports an unaccounted one as Required, BLOCKING. The
+   verdict line gives the hit count beside the jscpd count:
 
    ```
    jscpd: 0 clones reported. schema reads: 5, all in the two sanctioned walkers.
    ```
 
-   An unaccounted hit is Required and the verdict is BLOCKING.
-
 5. **Generate review report**
    - Summary: `$TARGET` vs `$BASE`, assessment (COMPLIANT / NEEDS_WORK / BLOCKING)
-   - Report only what you verified. Code in a changed file counts, including code that was
-     only moved or that predates the branch; never drop a finding for that reason. The
-     user decides scope.
+   - Report only what you verified. Every finding cites a line the diff adds (a `+` line in
+     the numbered diff), since each finding becomes a PR comment on that line and a PR
+     only takes comments on its own diff. Code that was only moved counts: it shows as
+     added lines. The surrounding context lines are there to explain the change, never to
+     be cited.
    - Position check: every finding quotes the exact line it cites. Before writing the
      report, pipe every finding to the script, one per line as
      `<file><TAB><line><TAB><quote>`:
 
      ```bash
-     .devin/skills/branch-review/check-quotes.sh
+     .devin/skills/branch-review/check-quotes.sh "$FROM" "$TARGET"
      ```
 
-     `MOVED`: correct the reference to the line it gives. `MISSING`: drop the finding.
+     `MOVED`: correct the reference to the line it gives. `OUTSIDE` or `MISSING`: drop the
+     finding.
 
-   - Reflection pass: re-read each Required finding against the file one final time and
-     keep it only if you would stake the verdict on it being a real defect. Fewer, certain
-     findings beat coverage — a false alarm costs more trust than a miss.
    - Never review git itself — commit messages, subjects, counts, branch names and history
      shape are out of scope. Commits get squashed on merge, so a finding about them is
      worthless. Review the code the diff changed and nothing else.
@@ -133,14 +125,12 @@ Review a branch by analyzing its changed files against project standards and pro
      temp path wraps over several lines and stops being clickable. In Devin use a
      `<ref_file file="..." />` tag; in Cascade use a markdown link (`[report](file:///...)`).
 
-6. **Provide recommendations** — specific code changes with examples, links to skills, refactoring and testing suggestions.
-
-7. **Final assessment** — state a clear verdict:
+6. **Final assessment** — state a clear verdict:
    - COMPLIANT: ready to merge
    - NEEDS_WORK: address recommendations before merge
    - BLOCKING: must fix required issues
 
-8. **Cleanup**
+7. **Cleanup**
 
    ```bash
    git checkout $ORIGINAL
@@ -178,12 +168,3 @@ inferring one.
 | COMPLIANT  | Follows all standards, no blocking issues   | Proceed with PR  |
 | NEEDS_WORK | Minor issues, mostly compliant              | Fix before merge |
 | BLOCKING   | Critical violations or missing requirements | Fix required     |
-
-## Review principles
-
-- Focus on changed code (the diff), not entire files
-- Apply standards pragmatically — not every rule applies to every change
-- Provide actionable recommendations with examples
-- Note positive patterns as well as issues
-- Consider context — quick fix vs new feature
-- Suggest incremental improvements for legacy code touchpoints

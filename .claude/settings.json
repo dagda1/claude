@@ -118,6 +118,10 @@
           {
             "type": "command",
             "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/skills/build/lint-edit.sh\"; [ -x \"$f\" ] && \"$f\" || true"
+          },
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/skills/build/skills-edit.sh\"; [ -x \"$f\" ] && \"$f\" || true"
           }
         ]
       }

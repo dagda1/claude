@@ -109,6 +109,19 @@ else
   fail "stdin matches arguments"
 fi
 
+# --worktree as the target: the files as they are on disk, committed or not.
+worktree() { "$SCRIPT" "$TARGET" --worktree "$@"; }
+printf '%s\n' "import { useQuery } from '@tanstack/react-query';" 'export const Draft = () => null;' >src/Draft.tsx
+echo "import { z } from 'zod';" >>src/Plain.tsx
+
+out="$(worktree src/Draft.tsx)"
+has "untracked file loads its path skills" "$out" frontend-react-typescript
+has "untracked file counts as all added" "$out" frontend-react-query
+out="$(worktree src/Plain.tsx)"
+has "uncommitted import loads frontend-zod-validation" "$out" frontend-zod-validation
+out="$(worktree src/New.tsx)"
+lacks "import committed before <from> skips frontend-react-query" "$out" frontend-react-query
+
 # Bad input.
 "$SCRIPT" "$FROM" >/dev/null 2>&1
 if [[ $? == 64 ]]; then pass "one argument exits 64"; else fail "one argument exits 64"; fi

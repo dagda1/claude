@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# lint-edit.sh — hook that runs ESLint on a file straight after the agent edits it and returns
+# lint-edit.sh — hook that runs oxlint on a file straight after the agent edits it and returns
 # any errors to the agent, so they are fixed before the next edit, not in a review round.
 #
 # Usage (PostToolUse on the edit and write tools, event JSON on stdin):
 #   .claude/settings.json   matcher "Edit|Write|MultiEdit"
 #   .devin/hooks.v1.json    matcher "edit|write"
 #
-# Says nothing when the file is clean, is not JS/TS, or the project has no ESLint.
+# While a build is active, each run that finds errors is logged in plans/<task>/hooks.log.
+# Says nothing when the file is clean, is not JS/TS, or the project has no oxlint.
 # Reports errors only (--quiet), at most 40 lines, so a clean edit costs no tokens.
 set -uo pipefail
 
@@ -26,16 +27,16 @@ process.stdin.on("data", (d) => (s += d)).on("end", () => {
 [[ "$file" == /* ]] || file="$ROOT/$file"
 [[ -f "$file" && "$file" != */node_modules/* ]] || exit 0
 
-# Walk up from the file: the nearest eslint binary, and the nearest folder with an ESLint
-# config, which is where eslint runs so a package's own config applies in a monorepo.
+# Walk up from the file: the nearest oxlint binary, and the nearest folder with an oxlint
+# config, which is where oxlint runs so a package's own config applies in a monorepo.
 dir="$(dirname "$file")"
 bin=""
 cfg=""
 while :; do
-  [[ -z "$bin" && -x "$dir/node_modules/.bin/eslint" ]] && bin="$dir/node_modules/.bin/eslint"
+  [[ -z "$bin" && -x "$dir/node_modules/.bin/oxlint" ]] && bin="$dir/node_modules/.bin/oxlint"
   if [[ -z "$cfg" ]]; then
-    for c in eslint.config.js eslint.config.mjs eslint.config.cjs eslint.config.ts eslint.config.mts \
-      eslint.config.cts .eslintrc .eslintrc.js .eslintrc.cjs .eslintrc.json .eslintrc.yml .eslintrc.yaml; do
+    for c in .oxlintrc.json .oxlintrc.jsonc oxlint.config.ts oxlint.config.mts oxlint.config.js \
+      oxlint.config.mjs; do
       [[ -f "$dir/$c" ]] && cfg="$dir" && break
     done
   fi
@@ -48,12 +49,18 @@ out="$(cd "${cfg:-$ROOT}" && "$bin" --quiet "$file" 2>&1)"
 code=$?
 [[ $code -eq 0 ]] && exit 0
 if [[ $code -ne 1 ]]; then
-  # ESLint itself failed (bad config, crash). Tell the user, not the agent.
-  echo "lint-edit.sh: eslint could not run on ${file#"$ROOT"/}" >&2
+  # oxlint itself crashed. Tell the user, not the agent. A bad config also exits 1, so the
+  # agent gets that message with the lint errors.
+  echo "lint-edit.sh: oxlint could not run on ${file#"$ROOT"/}" >&2
   exit 1
 fi
 
-MSG="ESLint errors in ${file#"$ROOT"/}. Fix them before the next edit.
+MARKER="$(git rev-parse --absolute-git-dir 2>/dev/null)/harness-build"
+if [[ -f "$MARKER" && -f "$MARKER.start" ]]; then
+  echo "- $(date '+%F %H:%M') oxlint errors in ${file#"$ROOT"/}: $(echo "$out" | grep -c ' error ')" >>"$(dirname "$(cat "$MARKER")")/hooks.log"
+fi
+
+MSG="oxlint errors in ${file#"$ROOT"/}. Fix them before the next edit.
 $(echo "$out" | head -40)" node -e '
 const m = process.env.MSG;
 console.log(JSON.stringify(

@@ -1,4 +1,15 @@
 {
+  "PreToolUse": [
+    {
+      "matcher": "exec",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "\"$DEVIN_PROJECT_DIR\"/.devin/hooks/block-root-scripts.sh"
+        }
+      ]
+    }
+  ],
   "Stop": [
     {
       "hooks": [
@@ -34,8 +45,13 @@
         {
           "type": "command",
           "command": "\"$DEVIN_PROJECT_DIR\"/.devin/skills/build/lint-edit.sh"
+        },
+        {
+          "type": "command",
+          "command": "\"$DEVIN_PROJECT_DIR\"/.devin/skills/build/skills-edit.sh"
         }
       ]
     }
   ]
 }
+

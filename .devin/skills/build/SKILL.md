@@ -20,7 +20,7 @@ Do not ask the user anything. Every decision you make goes into a file they read
 
 Work the items in order, one at a time:
 
-1. Write the least code that makes the item's check pass. Write no test.
+1. Write the least code that makes the item's check pass. Write no additional tests.
 2. Search before you create any function or component. Reuse what exists.
 3. Run the item's check. Do not start the next item while it is red.
 4. Commit: `feat(<task>): item <N> — <behaviour>`. Stage only the files the item changed. Never stage anything under `plans/`. Then tick the item in `spec.md` (`[x]`).
