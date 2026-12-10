@@ -1,59 +1,135 @@
 #!/usr/bin/env bash
-# skills-edit.sh — hook that names the skills covering a file straight after the agent edits
-# it, so the code follows them while it is written, not after a review round.
+# skills-edit.sh — hooks that name the skills covering a file straight after the agent edits
+# it, and block the next edit until the agent has read them, so the code follows the skills
+# while it is written, not after a review round.
 #
-# Usage (PostToolUse on the edit and write tools, event JSON on stdin):
-#   .devin/hooks.v1.json    matcher "edit|write"
+# Usage (from .devin/hooks.v1.json, event JSON on stdin):
+#   skills-edit.sh           PostToolUse, matcher "edit|write": name the skills for the file
+#   skills-edit.sh --read    PostToolUse, matcher "read|exec": record each SKILL.md the agent reads
+#   skills-edit.sh --gate    PreToolUse, matcher "edit|write": block while a named skill is unread
+#   skills-edit.sh --forget  PostCompaction: forget what was read, so the gate asks again
 #
-# Does nothing unless a build is active (spec-check.sh --start). The skills come from
-# skills-for.sh: a regex rule is matched against the lines the build has added to the file
-# so far. Each skill is named once per build; the ones already named are kept in
-# .git/harness-build.skills, which --start clears. Says nothing when the edit brings no new
-# skill, so most edits cost no tokens. Every naming is logged in plans/<task>/hooks.log.
+# The skills come from skills-for.sh. While a build is active (spec-check.sh --start) a regex
+# rule is matched against the lines the build has added to the file, each skill is named once
+# per build (.git/harness-build.skills, which --start clears) and every naming is logged in
+# plans/<task>/hooks.log. With no build, the lines are those the branch adds since origin/dev
+# and each skill is named once per session (.git/harness-session.<id>.skills).
+#
+# What the agent has read is kept per session (.git/harness-session.<id>.read): a new
+# session, or a compaction, has to read the named skills again. The gate gives up after
+# MAX_GATE blocks in a row, so a read the hook cannot see never stops the work for good.
+# Says nothing when an edit brings no new skill, so most edits cost no tokens.
 set -uo pipefail
 
+MAX_GATE=3
 HERE="$(cd "$(dirname "$0")" && pwd)"
+MODE="${1:-name}"
 ROOT="${DEVIN_PROJECT_DIR:-}"
 if [[ -z "$ROOT" ]] || ! cd "$ROOT"; then
   cat >/dev/null
   exit 0
 fi
 
-file="$(node -e '
+# Three lines from the event: the session id, the file of an edit, and every SKILL.md path
+# the tool input mentions (a read of the file, or a command that prints it).
+{
+  read -r sid
+  read -r file
+  read -r reads
+} < <(node -e '
 let s = "";
 process.stdin.on("data", (d) => (s += d)).on("end", () => {
-  try { console.log(JSON.parse(s).tool_input?.file_path ?? ""); } catch {}
+  let e = {};
+  try { e = JSON.parse(s); } catch {}
+  const one = (t) => String(t ?? "").replace(/\s+/g, " ").trim();
+  const input = JSON.stringify(e.tool_input ?? {});
+  const read = [...new Set(input.match(/\.devin\/skills\/[\w-]+\/SKILL\.md/g) ?? [])];
+  console.log(one(e.session_id).replace(/[^\w-]/g, ""));
+  console.log(one(e.tool_input?.file_path));
+  console.log(read.join(" "));
 });
-')"
+')
 
-MARKER="$(git rev-parse --absolute-git-dir 2>/dev/null)/harness-build"
-START="$MARKER.start"
-SKILLS="$MARKER.skills"
-[[ -f "$MARKER" && -f "$START" ]] || exit 0
+GITDIR="$(git rev-parse --absolute-git-dir 2>/dev/null)" || exit 0
+TOP="$(git rev-parse --show-toplevel)"
+MARKER="$GITDIR/harness-build"
+SESSION="$GITDIR/harness-session.${sid:-none}"
+READ="$SESSION.read"
+GATE="$SESSION.gate"
+[[ "$file" == /* || -z "$file" ]] || file="$ROOT/$file"
+
+cd "$TOP" || exit 0
+if [[ -f "$MARKER" && -f "$MARKER.start" ]]; then
+  SKILLS="$MARKER.skills"
+  FROM="$(cat "$MARKER.start")"
+  LOG="$(dirname "$(cat "$MARKER")")/hooks.log"
+else
+  SKILLS="$SESSION.skills"
+  FROM="$(git merge-base origin/dev HEAD 2>/dev/null || git rev-parse HEAD 2>/dev/null)"
+  LOG=""
+fi
+log() {
+  [[ -n "$LOG" ]] && echo "- $(date '+%F %H:%M') $1" >>"$LOG"
+  return 0
+}
+
+case "$MODE" in
+  --read)
+    # shellcheck disable=SC2086 # one path per word
+    [[ -n "$reads" ]] && printf '%s\n' $reads >>"$READ"
+    exit 0
+    ;;
+  --forget)
+    rm -f "$READ" "$GATE"
+    exit 0
+    ;;
+  --gate)
+    [[ "${file#"$TOP"/}" == plans/* ]] && exit 0
+    [[ -s "$SKILLS" ]] || exit 0
+    touch "$READ"
+    unread="$(grep -vxFf "$READ" "$SKILLS")"
+    if [[ -z "$unread" ]]; then
+      rm -f "$GATE"
+      exit 0
+    fi
+    blocks=$(($(cat "$GATE" 2>/dev/null || echo 0) + 1))
+    if ((blocks > MAX_GATE)); then
+      echo "$unread" >>"$READ"
+      rm -f "$GATE"
+      log "skills gate gave up after $MAX_GATE blocks, unread: $(echo "$unread" | paste -sd, -)"
+      exit 0
+    fi
+    echo "$blocks" >"$GATE"
+    log "edit blocked ($blocks of $MAX_GATE), unread: $(echo "$unread" | paste -sd, -)"
+    REASON="Read these skills before you edit, then check the code you have already written against them:
+$unread" node -e '
+console.log(JSON.stringify({ decision: "block", reason: process.env.REASON }));
+'
+    exit 0
+    ;;
+esac
 
 # The file as a path from the repo root. A file outside this repo, or under plans/, is not
-# the build's code.
-TOP="$(git rev-parse --show-toplevel)"
-[[ "$file" == /* ]] || file="$ROOT/$file"
-[[ -f "$file" ]] || exit 0
+# the task's code.
+[[ -n "$FROM" && -f "$file" ]] || exit 0
 dir="$(dirname "$file")"
 [[ "$(cd "$dir" && git rev-parse --show-toplevel 2>/dev/null)" == "$TOP" ]] || exit 0
 rel="$(cd "$dir" && git rev-parse --show-prefix)$(basename "$file")"
 [[ "$rel" == plans/* ]] && exit 0
 
-cd "$TOP" || exit 0
+find "$GITDIR" -maxdepth 1 -name 'harness-session.*' -mtime +7 -delete 2>/dev/null
 touch "$SKILLS"
-new="$("$HERE/../branch-review/skills-for.sh" "$(cat "$START")" --worktree "$rel" 2>/dev/null |
+new="$("$HERE/../branch-review/skills-for.sh" "$FROM" --worktree "$rel" 2>/dev/null |
   grep '/SKILL\.md$' | grep -vxFf "$SKILLS")"
 [[ -n "$new" ]] || exit 0
 echo "$new" >>"$SKILLS"
 
 names="$(echo "$new" | sed -E 's|.*/([^/]+)/SKILL\.md$|\1|' | paste -sd, -)"
-echo "- $(date '+%F %H:%M') skills named for $rel: $names" >>"$(dirname "$(cat "$MARKER")")/hooks.log"
+log "skills named for $rel: $names"
 
 MSG="Skills that cover $rel:
 $new
-Read each one you have not read in this session. Then check the lines you changed in $rel against them, and fix what breaks one before the next edit." node -e '
+Read each one you have not read in this session. Then check the lines you changed in $rel against them, and fix what breaks one. The next edit is blocked until you have read them." node -e '
 console.log(JSON.stringify({
   hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: process.env.MSG },
 }));

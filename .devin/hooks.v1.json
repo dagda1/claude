@@ -8,6 +8,15 @@
           "command": "\"$DEVIN_PROJECT_DIR\"/.devin/hooks/block-root-scripts.sh"
         }
       ]
+    },
+    {
+      "matcher": "edit|write",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "\"$DEVIN_PROJECT_DIR\"/.devin/skills/build/skills-edit.sh --gate"
+        }
+      ]
     }
   ],
   "Stop": [
@@ -51,7 +60,25 @@
           "command": "\"$DEVIN_PROJECT_DIR\"/.devin/skills/build/skills-edit.sh"
         }
       ]
+    },
+    {
+      "matcher": "read|exec",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "\"$DEVIN_PROJECT_DIR\"/.devin/skills/build/skills-edit.sh --read"
+        }
+      ]
+    }
+  ],
+  "PostCompaction": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "\"$DEVIN_PROJECT_DIR\"/.devin/skills/build/skills-edit.sh --forget"
+        }
+      ]
     }
   ]
 }
-
