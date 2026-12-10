@@ -1,6 +1,7 @@
 ---
 name: grader
 description: Grades a finished build against its spec as a rubric — does the change do what the spec meant, beyond what the checks prove. Read-only. Used by /build before the review rounds, so the verdict never comes from the context that wrote the code.
+model: sonnet
 tools: Read, Grep, Glob, Bash
 ---
 
