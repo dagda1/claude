@@ -15,6 +15,15 @@ The task name is the branch name. The base branch is the remote's default branch
 
 The Devin copies of these files are in `.devin/`, for copying to a work machine.
 
+### From a use case: `/use-case-spec` → `/spec-from-use-case` → `/build`
+
+The other way into `/build`, for a spec that every repo writes in the same format. The use case skills are [AI Unified Process](https://unifiedprocess.ai) `aiup-core`, copied unmodified (see `aiup/README.md`).
+
+1. Once per project: write `docs/vision.md`, then `/requirements` and `/use-case-diagram`. The diagram gives each use case its id.
+2. **`/use-case-spec UC-001`** on the task branch writes `docs/use_cases/UC-001-<name>.md`.
+3. **`/spec-from-use-case`** takes the use case this branch added or changed and writes `plans/<task>/spec.md`, `llm.md` and the failing acceptance tests, with no interview. Each item names the flow or business rule it proves. You reply `approved`.
+4. **`/build`**, as above.
+
 ## Layout
 
 ```
