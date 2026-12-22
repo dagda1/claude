@@ -59,6 +59,7 @@ Arguments, in order: `$ARGUMENTS`
    jscpd only finds candidates. Read both halves of each clone the script printed and decide:
 
    - Drop it if the halves differ in values, not just names.
+   - Drop it if neither half is on a line the diff adds. Cite a kept clone at its added line.
    - Drop repeated style blocks unless one is a copy of a shared style module.
    - Keep code clones: functions, hooks, logic, column definitions, components.
 
@@ -79,9 +80,9 @@ Arguments, in order: `$ARGUMENTS`
 
 5. **Generate review report**
    - Summary: `$TARGET` vs `$BASE`, assessment (COMPLIANT / NEEDS_WORK / BLOCKING)
-   - Report only what you verified. Code in a changed file counts, including code that was
-     only moved or that predates the branch; never drop a finding for that reason. The
-     user decides scope.
+   - Report only what you verified. Every finding cites a line the diff adds (a `+` line).
+     Code that was only moved counts, because it shows as added lines. Never report a
+     problem on an unchanged line.
    - Position check: every finding quotes the exact line it cites. Before writing the
      report, pipe every finding to the script, one per line as
      `<file><TAB><line><TAB><quote>`:

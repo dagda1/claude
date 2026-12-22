@@ -91,8 +91,7 @@ Map the pair to a `LocalizedText` with `toLocalizedText(en, fr)` from `@harbour/
 
 If `Form` or its fields lack something, extend `@harbour/form`: add a field in
 `packages/form/src/fields`, a widget, or a prop on `Form` such as `onChange`. Never fall
-back to a custom form for one page. Work that walks or validates the schema itself is
-covered by `rjsf-first`.
+back to a custom form for one page.
 
 ## Example
 

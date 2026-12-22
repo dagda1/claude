@@ -87,7 +87,7 @@ export function useCreateWorkItem() {
 ```
 
 - `xior.post` / `.patch` / `.delete`; `mutationFn` returns the parsed response.
-- Invalidate related queries in `onSuccess` (include `activityLog` / `activityCount` where relevant — see `react-hooks` skill).
+- Invalidate related queries in `onSuccess` (include `activityLog` / `activityCount` where relevant — see `frontend-react-query` skill).
 - Report failures via `alertApi.postError(error, translate(...))`; never swallow errors.
 - Use `onMutate` for optimistic updates covering every mutable field, with rollback in `onError`.
 
@@ -129,7 +129,7 @@ export function useFetchCopilotMetricsSummary({ startDate, endDate }) {
 
 ## Zod parsing — required for every response
 
-- **Never return raw response data.** Parse it through a Zod schema first (see `zod-schemas` skill).
+- **Never return raw response data.** Parse it through a Zod schema first (see `frontend-zod-validation` skill).
 - **GraphQL (urql):** use `useParseSchema()`. It throws a localized error and reports Zod errors on invalid/empty data. This helper is GraphQL-only — don't reach for it in REST hooks.
 
   ```typescript

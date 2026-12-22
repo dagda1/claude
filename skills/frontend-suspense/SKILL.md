@@ -1,5 +1,5 @@
 ---
-name: suspense
+name: frontend-suspense
 description: Use React Suspense for data fetching so sections stream in independently instead of blocking on isLoading; skeletons are the fallback of choice
 triggers:
   - model
@@ -12,7 +12,7 @@ Don't gate a component behind `if (isLoading) return <Spinner />`. That blocks t
 
 ## Rule
 
-- **Data fetching suspends.** REST: `useSuspenseQuery` from `@tanstack/react-query` (same query keys and invalidation rules as the `react-query` skill — suspense changes only how the pending state is surfaced). GraphQL: `context: { suspense: true }` with `urql` (see `api-calls` skill). No `isLoading` / `isPending` branch in the component.
+- **Data fetching suspends.** REST: `useSuspenseQuery` from `@tanstack/react-query` (same query keys and invalidation rules as the `frontend-react-query` skill — suspense changes only how the pending state is surfaced). GraphQL: `context: { suspense: true }` with `urql` (see `frontend-api-calls` skill). No `isLoading` / `isPending` branch in the component.
 - **A `<Suspense>` boundary owns the fallback**, placed at the layout unit that should show a placeholder — not at the app root, or the whole page flashes.
 - **Push boundaries down to each independent section.** A page is not one loading unit — wrap each subcomponent that fetches its own data in its own boundary with its own skeleton, so each section streams in as its request resolves. A slow sidebar must never hold up a ready table. Never block the whole page on the slowest request.
 - **The fallback is a skeleton, not a spinner.** It mirrors the real layout — same rough dimensions, same number of rows/cards — so nothing shifts when data arrives.
@@ -49,7 +49,7 @@ function WorkItems() {
 
 The goal is to keep the page rendering. A failed request must cost the user the smallest possible piece of the screen.
 
-- Pair each Suspense boundary with an error boundary — suspense handles the pending state, the error boundary handles the thrown error (REST: `react-query` skill's error-propagation rule; GraphQL/urql: `api-calls` skill). Don't catch and return a default from the query function.
+- Pair each Suspense boundary with an error boundary — suspense handles the pending state, the error boundary handles the thrown error (REST: `frontend-react-query` skill's error-propagation rule; GraphQL/urql: `frontend-api-calls` skill). Don't catch and return a default from the query function.
 - **The boundary's position is the blast radius.** A throw travels to the nearest boundary above it, so a section with none of its own lands on the app root boundary and blanks the screen.
 - **A boundary replaces the component that threw; it can never resume it.** A boundary around a page whose own hook throws still hides that page, so the read belongs in the piece that needs it.
 - **Ambient data must not suspend.** Data read across the app and required to be correct by none of it — preferences, flags, locale — takes the page down when it throws. Read it with `useQuery`, fall back to the schema defaults, and alert.

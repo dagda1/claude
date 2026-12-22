@@ -1,5 +1,5 @@
 ---
-name: prefer-router-links
+name: frontend-prefer-router-links
 description: Prefer react-router Link/NavLink for user-clickable navigation; reserve useNavigate for imperative navigation only
 triggers:
   - model

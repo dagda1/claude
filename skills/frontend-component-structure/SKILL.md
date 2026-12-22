@@ -1,5 +1,5 @@
 ---
-name: component-architecture
+name: frontend-component-structure
 description: What files a component needs, its shape, whether it earns its place, and reuse, in Harbour frontend
 triggers:
   - model
@@ -13,11 +13,11 @@ triggers:
 Every component:
 
 1. `Component.tsx` — implementation
-2. `styles.ts` — the component's styles (see `styling` skill), when it has any.
+2. `styles.ts` — the component's styles (see `frontend-mui-theming` skill), when it has any.
 
 Pages and `packages/component-library` components also:
 
-3. `Component.stories.tsx` — Storybook stories for all variants (see `storybook` skill)
+3. `Component.stories.tsx` — Storybook stories for all variants (see `frontend-storybook` skill)
 
 ## Shape
 
@@ -56,7 +56,7 @@ export function TeamSummary({ teamName, memberCount }: TeamSummaryProps): JSX.El
 - **Deletion test.** Imagine deleting the component or hook. If the complexity vanishes,
   it was a pass-through: inline it. A component that only forwards props, or a hook that
   only calls another hook and returns its result, fails. A query hook that owns the key,
-  URL and Zod parse (see `api-calls`) passes. If the complexity reappears across several callers,
+  URL and Zod parse (see `frontend-api-calls`) passes. If the complexity reappears across several callers,
   it stays.
 - **A seam needs two consumers.** Do not add a prop, a variant, a wrapper or an
   abstraction for one caller. One consumer is a hypothetical seam; two is a real one.
@@ -69,8 +69,8 @@ export function TeamSummary({ teamName, memberCount }: TeamSummaryProps): JSX.El
    `BasicLayout`, `MaxWidthContainer`, `StatusChip`).
 2. Search the feature packages and the other apps for the same pattern.
 3. When an existing component covers most of the need, extend it with an optional prop
-   (see `no-boolean-params`). Never copy component code.
+   (see `frontend-no-boolean-params`). Never copy component code.
 4. When the same component is needed in a second app or package, move it to
    `packages/component-library` rather than duplicating it.
 
-Route components are lazy-loaded (see `bundle-imports`).
+Route components are lazy-loaded (see `frontend-bundle-imports`).
