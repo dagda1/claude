@@ -25,7 +25,7 @@ Everything for the task lives in `plans/<task>/`. This skill writes two files an
 
    Ask about a seam only when the test skills leave it open.
 
-   Write both files as you go, in the formats below. When the user settles a decision, put it in them before you ask the next question. When you verify a fact, add it to `## Facts` in `llm.md` straight away. Keep the questions still to be asked under `## Open` in `llm.md`. A decision is settled only as the `grilling` skill defines it. Keep the decision under discussion under `## Current` in `llm.md`, with what the user has said about it so far. A resumed session asks that decision again before anything under `## Open`. The two files are the record of the interview. A new session must be able to resume from them alone.
+   Write both files as you go, in the formats below. When the user answers a round, put every settled decision in them, in one edit, before you ask the next round. When you verify a fact, add it to `## Facts` in `llm.md` straight away. Keep the questions still to be asked under `## Open` in `llm.md`. A decision is settled only as the `grilling` skill defines it. Keep the questions of the round you have asked under `## Current` in `llm.md`, with what the user has said about them so far. A resumed session asks that round again before anything under `## Open`. The two files are the record of the interview. A new session must be able to resume from them alone.
 
    When a bug fix changes what the user sees, ask the user whether it needs a story that shows the fixed state. A story is only for the user to look at. It is never an item, has no check and no test, and never stands in for a check that a test could make. If they agree, it goes under `## Stories` in `llm.md`. Never ask how a story is tested or checked.
 
@@ -99,7 +99,7 @@ Status: draft
 
 ## Current
 
-- <The decision under discussion, and what the user has said about it so far.>
+- <A question of the round under discussion, and what the user has said about it so far.>
 
 ## Open
 
