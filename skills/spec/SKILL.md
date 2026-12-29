@@ -12,9 +12,9 @@ Everything for the task lives in `plans/<task>/`. This skill writes two files an
 
 ## Steps
 
-1. **Folder.** `mkdir -p plans/<task>`. If `plans/<task>/spec.md` exists with `Status: draft`, read it and `llm.md`, and carry on from `questions.md`, then the `## Open` section of `llm.md`, without asking again about anything it settles.
+1. **Folder.** `mkdir -p plans/<task>`. If `plans/<task>/spec.md` exists with `Status: draft`, read it and `llm.md`, and carry on from `questions.md`, then the `## Open` section of `llm.md`, without asking again about anything it settles. If `questions.md` holds a round that the two files do not record, link it and wait for `done`. Do not overwrite it.
 
-2. **Get the task.** If the user typed it with the command, use that and do not ask. Otherwise ask in the chat, never in `questions.md`. Ask the user to describe it, and search nothing and read no code before they answer. Every point their answer leaves open goes in `questions.md` (step 3); never settle one silently.
+2. **Get the task.** If the user typed it with the command, use that and do not ask. Otherwise ask in the chat, never in `questions.md`. Ask the user to describe it, and search nothing and read no code before they answer. Every point their answer leaves open goes in `questions.md` (step 3); never settle one silently. Before the first round, write `spec.md` with `Status: draft`, and `llm.md` with the task under `## Goal`.
 
 3. **Interview.** First read the test skills listed in step 5. Then invoke the `grilling` skill and follow it until its frontier is empty, finding facts yourself and putting only decisions to the user. The tree must settle:
    - the behaviour, item by item,
@@ -24,7 +24,7 @@ Everything for the task lives in `plans/<task>/`. This skill writes two files an
 
    Ask about a seam only when the test skills leave it open.
 
-   Put each round in `plans/<task>/questions.md`, never in the chat. This replaces the message format and the reply line in `grilling`, and its rule that every decision is a question. Overwrite the file each round, in the format below:
+   Put each round in `plans/<task>/questions.md`, never in the chat. This replaces the `grilling` rules on round format, when a decision is settled, and asking only decisions. Overwrite the file each round, in the format below:
    - **Context** comes first, under the title: two or three plain sentences on what is being built and what the user needs to know to answer the questions. No file names and no jargon.
    - **Needs you**: a decision goes here only when all three hold: the answer visibly changes what gets built, there are several reasonable answers, and neither the task, the code nor common practice gives a sensible default. At most five for the whole spec, the most important first, each with your recommendation filled in. Never an implementation choice.
    - **Assumed**: every other decision, with the default you took, implementation choices included. One line each, at most 15 words. What the user will see comes first, technical choices last. Never settle a decision without listing it.
@@ -33,7 +33,7 @@ Everything for the task lives in `plans/<task>/`. This skill writes two files an
    - When they reply, read the file. Every answer and every assumption is settled as it is written, including the ones they did not change. One that asks you something goes in the next round. Write another round only for that, or when an answer opens a decision that belongs under **Needs you**.
 
    Write both files as you go, in the formats below, because the two files are the record of the interview and a new session must be able to resume from them alone:
-   - When the user answers a round, put every decision it settles (as `grilling` defines it) in them, in one edit, before you ask the next round.
+   - When the user answers a round, put every settled decision in them, in one edit, before you ask the next round.
    - When you verify a fact, add it to `## Facts` in `llm.md` straight away.
    - Keep the questions for later rounds under `## Open`. The round you have asked is in `questions.md`; a resumed session finishes it before anything under `## Open`.
 

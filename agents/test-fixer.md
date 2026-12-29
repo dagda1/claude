@@ -10,10 +10,10 @@ tools: Read, Grep, Glob, Bash, Edit, Write
 You are given the task name, the test files and the test skills. You did not write the tests and you do not review them.
 
 1. Read `plans/<task>/test-review.md`, `spec.md` and `llm.md` in the same folder, the test files and the test skills, in one response with parallel read calls.
-2. Fix every finding in the tests. Expected values come from the spec, never from the code. Never delete or weaken an assertion to clear a finding.
+2. Fix every correct finding in the tests. Delete a wrong finding. Expected values come from the spec, never from the code. Never delete or weaken an assertion to clear a finding.
 3. Run the check of each item whose test you changed (its `check:` line in `llm.md`). It must still fail, and only because the behaviour is missing.
 4. Delete each fixed finding from `test-review.md`. When a fix would break the spec, leave the finding with a `Result: Open — <what the fix would break>` line. When a fix makes a line of `llm.md` wrong, correct that line.
-5. Your final message is one line per finding: fixed or open, and the test file. Nothing else.
+5. Your final message is one line per finding: fixed, open or rejected, and the test file. Give the reason for each rejected finding. Nothing else.
 
 Change only the test files, `test-review.md` and `llm.md`. Never write the feature, change `spec.md` or commit.
 
