@@ -21,6 +21,7 @@ The Devin copies of these files are in `.devin/`, for copying to a work machine.
 ~/claude/
 ├── agents/            ← symlinks into <project>/.claude/agents/
 │   ├── reviewer.md    ← fresh-context verifier used by /branch-review
+│   ├── test-fixer.md  ← fixes the acceptance tests from the review findings, used by /spec
 │   └── grader.md      ← fresh-context grader of a build against its spec; /build no longer runs it
 ├── templates/
 │   └── AGENTS.md      ← copied (not symlinked) into new projects; CLAUDE.md links to it
